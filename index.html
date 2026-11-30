@@ -1,0 +1,346 @@
+<title>Mako prototyp</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap">
+<style>
+/* layout: jedna obrazovka – telefón v strede, všetko sa deje v ňom */
+:root{
+  --bg:#FFF8F2; --ink:#2B2420; --or:#FF6B35; --peach:#FF9A5A; --cream:#FFF4EC;
+  --line:#EADCCF; --grey:#6E6762; --good:#2E9E5B; --red:#C4453A; --wh:#FFFFFF;
+  color-scheme: light;
+}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:Inter,system-ui,sans-serif;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.hint{font-size:13px;color:var(--grey);text-align:center;max-width:420px}
+.hint b{color:var(--or)}
+#phone{position:relative;width:min(392px,100%);aspect-ratio:392/760;max-height:86vh;
+  background:var(--cream);border:10px solid var(--ink);border-radius:38px;overflow:hidden;
+  box-shadow:0 24px 60px rgba(43,36,32,.28);touch-action:none;user-select:none;-webkit-user-select:none}
+@media(max-height:720px){#phone{max-height:92vh}}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;padding:14px 16px;box-sizing:border-box;opacity:0;pointer-events:none;transition:opacity .25s}
+.scr.on{opacity:1;pointer-events:auto}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--or);display:grid;place-items:center;flex:none}
+.logo svg{width:24px;height:24px}
+.h1{font-weight:800;font-size:17px}
+.dots{margin-left:auto;display:flex;gap:5px}
+.dots i{width:7px;height:7px;border-radius:50%;background:#E8DCD2}
+.dots i.a{background:var(--or)}
+/* karty */
+#deck{position:relative;flex:1;margin:4px 0 6px}
+.card{position:absolute;inset:0;background:var(--wh);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 26px rgba(43,36,32,.12)}
+.ph{height:46%;background:linear-gradient(135deg,var(--peach),var(--or));position:relative;display:grid;place-items:center}
+.av{width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:34px;font-weight:900;color:#fff;border:3px solid rgba(255,255,255,.65)}
+.badge{position:absolute;top:10px;right:10px;background:#fff;color:var(--good);font-size:11px;font-weight:800;padding:5px 9px;border-radius:999px}
+.vid{position:absolute;top:10px;left:10px;background:rgba(43,36,32,.75);color:#fff;font-size:11px;font-weight:700;padding:5px 9px;border-radius:999px}
+.meta{padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.nm{font-size:19px;font-weight:800}
+.sub{font-size:12.5px;color:var(--grey)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:4px 9px;color:var(--ink)}
+.price{margin-top:auto;display:flex;align-items:baseline;justify-content:space-between}
+.price b{color:var(--or);font-size:17px;font-weight:800}
+.price span{font-size:11px;color:var(--grey)}
+.stamp{position:absolute;top:18px;font-size:26px;font-weight:900;letter-spacing:1px;padding:6px 14px;border:4px solid;border-radius:12px;opacity:0;transform:rotate(-14deg)}
+.stY{left:14px;color:var(--good);border-color:var(--good)}
+.stN{right:14px;color:var(--red);border-color:var(--red);transform:rotate(14deg)}
+.btns{display:flex;justify-content:center;gap:34px;padding:4px 0 6px}
+.rb{width:58px;height:58px;border-radius:50%;border:none;display:grid;place-items:center;font-size:24px;font-weight:900;cursor:pointer;box-shadow:0 6px 16px rgba(43,36,32,.15)}
+.no{background:#fff;color:var(--grey);border:1px solid var(--line)}
+.yes{background:var(--or);color:#fff}
+.cap{text-align:center;font-size:11px;color:var(--grey);padding-bottom:2px}
+/* bio */
+.bio{font-size:11.5px;color:var(--grey);font-style:italic;line-height:1.35}
+/* role / start */
+#sRole{align-items:center;justify-content:center;text-align:center;gap:14px}
+#sRole .logo{width:64px;height:64px;border-radius:16px}
+#sRole .logo svg{width:44px;height:44px}
+#sRole h2{margin:0;font-size:22px;font-weight:900}
+.roleBtn{width:100%;border:none;border-radius:16px;padding:16px;cursor:pointer;font-family:inherit;text-align:left;box-shadow:0 8px 20px rgba(43,36,32,.12)}
+.roleBtn b{display:block;font-size:16px;margin-bottom:3px}
+.roleBtn span{font-size:12px;opacity:.85}
+.rA{background:var(--or);color:#fff}
+.rB{background:#fff;color:var(--ink);border:1px solid var(--line)}
+/* form dopytu */
+.lab{font-size:10.5px;font-weight:700;color:var(--grey);letter-spacing:.4px;margin:8px 0 4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;cursor:pointer;font-family:inherit}
+.chip.a{background:var(--or);border-color:var(--or);color:#fff;font-weight:700}
+.inp{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:13.5px;font-family:inherit;background:#fff;color:var(--ink)}
+.slider{width:100%;accent-color:var(--or)}
+.bRow{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.bRow b{font-size:13px}
+.bRow span{font-size:11px;color:var(--grey)}
+.sw{width:46px;height:26px;border-radius:999px;background:#E8DFD6;position:relative;cursor:pointer;flex:none;transition:background .2s}
+.sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on{background:var(--or)}
+.sw.on i{left:23px}
+.fee{background:#F0F9F3;color:var(--good);border-radius:12px;padding:9px 12px;font-size:12px;font-weight:700}
+/* match */
+#match{background:var(--or);align-items:center;justify-content:center;text-align:center;gap:10px}
+.mAvs{display:flex;margin-bottom:6px}
+.mAv{width:84px;height:84px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:900;font-size:26px;border:5px solid #fff}
+.mAv+.mAv{margin-left:-16px}
+#match h2{margin:0;color:#fff;font-size:42px;font-weight:900;letter-spacing:-1px}
+#match p{margin:0;color:#FFF1E6;font-size:14px}
+.wbtn{margin-top:10px;background:#fff;color:var(--or);border:none;border-radius:999px;padding:13px 26px;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit}
+/* chat */
+.note{background:#FFF2E9;color:#B4500F;font-size:11.5px;font-weight:600;border-radius:10px;padding:8px 10px;text-align:center;margin-bottom:8px}
+#msgs{flex:1;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.m{max-width:78%;padding:9px 12px;border-radius:14px;font-size:13px;line-height:1.35;opacity:0;transform:translateY(8px);transition:all .3s}
+.m.show{opacity:1;transform:none}
+.mL{background:#fff;border:1px solid var(--line);align-self:flex-start}
+.mR{background:var(--or);color:#fff;align-self:flex-end}
+.pill{align-self:center;background:#fff;border:1px solid var(--line);color:var(--good);font-weight:700;font-size:12px;padding:7px 14px;border-radius:999px}
+.cta{background:var(--or);color:#fff;border:none;border-radius:999px;padding:14px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;margin-top:8px}
+.cta:disabled{opacity:.45}
+/* pay */
+.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.row{display:flex;justify-content:space-between;font-size:13.5px;padding:5px 0;color:var(--grey)}
+.row b{color:var(--ink)}
+.row.t{border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-size:15px}
+.ok{background:#F0F9F3;color:var(--good);border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:700;margin-top:10px;opacity:0;transition:opacity .4s}
+.ok.show{opacity:1}
+/* done */
+#done{align-items:center;text-align:center;gap:8px;justify-content:center}
+.big{width:84px;height:84px;border-radius:50%;background:var(--good);color:#fff;display:grid;place-items:center;font-size:40px;font-weight:900}
+#done h2{margin:4px 0 0;font-size:24px;font-weight:900}
+#done .sub{max-width:260px}
+.stars{display:flex;gap:8px;font-size:34px;cursor:pointer}
+.stars span{color:#E8DFD6;transition:transform .15s}
+.stars span.a{color:#F5A623;transform:scale(1.15)}
+.loyal{background:#FFF2E9;color:#B4500F;border-radius:12px;padding:9px 12px;font-size:12px;font-weight:700}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<p class="hint"><b>Mako</b> – klikateľný prototyp. Zadaj dopyt ako zadávateľ a potiahni karty: doprava = beriem, doľava = ďalej.</p>
+<div id="phone">
+
+  <section class="scr on" id="sRole">
+    <div class="logo"><svg viewBox="0 0 512 512"><path d="M164 318C175 230 215 160 282 118c12-8 28 0 27 15-3 53 9 115 53 169 10 12 2 28-13 28H180c-11 0-18-3-16-12z" fill="#fff"/><path d="M104 374q38-26 76 0t76 0t76 0t76 0" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round"/></svg></div>
+    <h2>Swipni. Matchni. Makaj.</h2>
+    <div class="sub" style="max-width:250px">Overený človek do 24 hodín.<br>Peniaze v bezpečí.</div>
+    <button class="roleBtn rA" id="rPost"><b>Potrebujem niečo urobiť</b><span>zadám dopyt a swipnem si uchádzačov</span></button>
+    <button class="roleBtn rB" id="rSwipe"><b>Len si pozrieť swipe</b><span>rovno na balíček kariet</span></button>
+  </section>
+
+  <section class="scr" id="sPost">
+    <div class="top">
+      <div class="logo"><svg viewBox="0 0 512 512"><path d="M164 318C175 230 215 160 282 118c12-8 28 0 27 15-3 53 9 115 53 169 10 12 2 28-13 28H180c-11 0-18-3-16-12z" fill="#fff"/><path d="M104 374q38-26 76 0t76 0t76 0t76 0" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round"/></svg></div>
+      <div class="h1">Nový dopyt</div>
+      <div class="dots"><i class="a"></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="lab">ČO POTREBUJETE?</div>
+    <div class="chips" id="cats">
+      <button class="chip a">Sťahovanie</button><button class="chip">Montáž</button><button class="chip">Upratanie</button><button class="chip">Gastro</button><button class="chip">Digitálne</button>
+    </div>
+    <div class="lab">POPIS</div>
+    <input class="inp" id="iDesc" value="2-izbový byt, 3. poschodie bez výťahu">
+    <div class="lab">KEDY</div>
+    <input class="inp" value="Sobota 10:00">
+    <div class="lab">ROZPOČET · <b id="budVal" style="color:var(--or)">60 €</b></div>
+    <input type="range" class="slider" id="bud" min="20" max="200" step="5" value="60">
+    <div class="lab">EXTRA</div>
+    <div class="bRow"><div><b>Boost „Potrebujem dnes“</b><br><span>navrch balíčka všetkým v okolí · 2,99 €</span></div><div class="sw" id="boost"><i></i></div></div>
+    <div style="height:8px"></div>
+    <div class="fee" id="feeTxt">Odhad poplatku: 6,00 € (10 %) · platí sa až pri matchi, do úschovy</div>
+    <div style="flex:1"></div>
+    <button class="cta" id="bPublish">Zverejniť dopyt</button>
+  </section>
+
+  <section class="scr" id="sSwipe">
+    <div class="top">
+      <div class="logo"><svg viewBox="0 0 512 512"><path d="M164 318C175 230 215 160 282 118c12-8 28 0 27 15-3 53 9 115 53 169 10 12 2 28-13 28H180c-11 0-18-3-16-12z" fill="#fff"/><path d="M104 374q38-26 76 0t76 0t76 0t76 0" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round"/></svg></div>
+      <div><div class="h1">Balíček kariet</div><div class="sub" style="font-size:11px">Sťahovanie · do 15 km · dnes</div></div>
+      <div class="dots"><i class="a"></i><i class="a"></i><i></i><i></i><i></i></div>
+    </div>
+    <div id="deck"></div>
+    <div class="btns">
+      <button class="rb no" id="bNo" aria-label="Ďalej">✕</button>
+      <button class="rb yes" id="bYes" aria-label="Beriem">✓</button>
+    </div>
+    <div class="cap">swipni alebo klikni</div>
+  </section>
+
+  <section class="scr" id="match">
+    <div class="mAvs"><div class="mAv">JA</div><div class="mAv" id="mWho">TK</div></div>
+    <h2>MATCH!</h2>
+    <p id="mTxt">Tomáš prijal tvoju zákazku.<br>Otvárame chat – kontakty ostávajú skryté.</p>
+    <button class="wbtn" id="bChat">Otvoriť chat</button>
+  </section>
+
+  <section class="scr" id="sChat">
+    <div class="top">
+      <div class="mAv" style="width:38px;height:38px;font-size:14px;border-width:3px;background:var(--peach)" id="cAv">TK</div>
+      <div><div class="h1" id="cNm">Tomáš K.</div><div class="sub" style="font-size:11px;color:var(--good)">Overený ✓ · odpovedá do 10 min</div></div>
+      <div class="dots"><i class="a"></i><i class="a"></i><i class="a"></i><i></i><i></i></div>
+    </div>
+    <div class="note">🔒 Kontakty a adresa sú skryté – odomknú sa po platbe do úschovy</div>
+    <div id="msgs">
+      <div class="m mL">Dobrý deň, sťahovanie 2-izbového bytu, 3. poschodie bez výťahu.</div>
+      <div class="m mR">Zdravím, zvládneme to dvaja. Viem prísť v sobotu o 9:00.</div>
+      <div class="m mL">Super. Posielam platbu, platí?</div>
+      <div class="m mR">Áno, vidíme sa v sobotu!</div>
+      <div class="m pill">✓ Ponuka prijatá · 60 €</div>
+    </div>
+    <button class="cta" id="bPay" disabled>Zaplatiť do úschovy</button>
+  </section>
+
+  <section class="scr" id="sPay">
+    <div class="top">
+      <div class="logo"><svg viewBox="0 0 512 512"><path d="M164 318C175 230 215 160 282 118c12-8 28 0 27 15-3 53 9 115 53 169 10 12 2 28-13 28H180c-11 0-18-3-16-12z" fill="#fff"/><path d="M104 374q38-26 76 0t76 0t76 0t76 0" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round"/></svg></div>
+      <div class="h1">Platba do úschovy</div>
+      <div class="dots"><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i></i></div>
+    </div>
+    <div class="box">
+      <div class="row"><span id="pNm">Tomáš K. · Sťahovanie</span><span>sobota 9:00</span></div>
+      <div class="row"><span>Dohodnutá odmena</span><b>60,00 €</b></div>
+      <div class="row"><span>Servisný poplatok (10 %)</span><b>6,00 €</b></div>
+      <div class="row t"><b>Spolu</b><b>66,00 €</b></div>
+    </div>
+    <div class="ok" id="okBanner">✓ 66,00 € je v úschove · kontakt a adresa sa odomkli.<br>Pracovníkovi sa uvoľnia po potvrdení práce.</div>
+    <div style="flex:1"></div>
+    <button class="cta" id="bDoPay">Zaplatiť do úschovy</button>
+    <div class="cap">platbu spracúva licencovaný partner</div>
+  </section>
+
+  <section class="scr" id="done">
+    <div class="big">✓</div>
+    <h2>Hotovo!</h2>
+    <div class="sub">Zadávateľ potvrdil prácu. 60,00 € letí na účet do 30 minút.</div>
+    <div class="stars" id="stars" role="radiogroup" aria-label="Hodnotenie"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+    <div class="sub">klikni na hviezdy</div>
+    <div class="loyal">Nabudúce s tým istým človekom len 6 % poplatok</div>
+    <button class="cta" id="bAgain" style="align-self:stretch">Objednať znova</button>
+  </section>
+</div>
+<p class="hint">Prototyp pre semestrálny projekt Mako · TUKE · dáta sú ukážkové</p>
+
+<script>
+function face(skin,hair,shirt,style){
+  const hairSvg = style==="bald" ? `<path d="M30 46 q30-30 60 0 l-4 6 q-26-20-52 0z" fill="${hair}"/>`
+    : style==="long" ? `<path d="M28 50 q32-36 64 0 v34 q-8 10-14 2 v-22 q-18-14-36 0 v22 q-6 8-14-2z" fill="${hair}"/>`
+    : `<path d="M28 52 q32-34 64 0 v6 q-32-18-64 0z" fill="${hair}"/>`;
+  return `<svg viewBox="0 0 120 120" width="100%" height="100%" preserveAspectRatio="xMidYMax meet">
+    ${hairSvg}
+    <circle cx="60" cy="58" r="26" fill="${skin}"/>
+    ${style==="long"?`<path d="M34 54 q26-28 52 0 v6 q-26-16-52 0z" fill="${hair}"/>`:style==="bald"?"":`<path d="M34 52 q26-26 52 0 v4 q-26-14-52 0z" fill="${hair}"/>`}
+    <circle cx="51" cy="58" r="2.6" fill="#2B2420"/><circle cx="69" cy="58" r="2.6" fill="#2B2420"/>
+    <path d="M52 70 q8 6 16 0" stroke="#2B2420" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <rect x="52" y="80" width="16" height="10" fill="${skin}"/>
+    <path d="M24 120 q6-28 36-28 t36 28z" fill="${shirt}"/>
+  </svg>`;
+}
+const workers=[
+ {ini:"MB",nm:"Miro B., 31",sub:"zatiaľ bez hodnotení · 6,4 km",tags:["Sťahovanie"],price:"20 €/hod.",note:"nový profil",ver:false,
+  bio:"Bývalý kuriér, vlastná dodávka a silné ruky. Na Maku je prvý týždeň – preto je zatiaľ drahší tip.",
+  img:face("#E8B48A","#3A2C22","#4A5568","short")},
+ {ini:"KH",nm:"Katka H., 22",sub:"★ 4,8 (96) · 0,8 km",tags:["Gastro","Event"],price:"9 €/hod.",note:"víkendy a večery",ver:true,
+  bio:"Študentka hotelovky, obsluhovala vyše 30 svadieb a plesov. Usmiata aj o polnoci.",
+  img:face("#F2C9A4","#8A4B2D","#2E9E5B","long")},
+ {ini:"TK",nm:"Tomáš K., 24",sub:"★ 4,9 (127) · 1,2 km",tags:["Sťahovanie","Montáž nábytku"],price:"12 €/hod.",note:"dnes voľný od 16:00",ver:true,
+  bio:"Študent strojariny na TUKE. Sťahovania robí každý víkend, skriňu zloží aj poskladá.",
+  img:face("#D9A077","#1F1713","#FF6B35","short")},
+];
+const deck=document.getElementById("deck");
+let liked=null;
+function mkCard(w){
+  const c=document.createElement("div");c.className="card";
+  c.innerHTML=`<div class="ph">${w.ver?'<div class="badge">Overený ✓</div>':''}<div class="vid">▶ video 15 s</div>${w.img}</div>
+  <div class="meta"><div class="nm">${w.nm}</div><div class="sub">${w.sub}</div>
+  <div class="tags">${w.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+  <div class="price"><b>${w.price}</b><span>${w.note}</span></div>
+  <div class="bio">${w.bio}</div></div>
+  <div class="stamp stY">BERIEM</div><div class="stamp stN">ĎALEJ</div>`;
+  return c;
+}
+workers.forEach(w=>deck.prepend(mkCard(w)));
+function topCard(){return deck.lastElementChild}
+let drag=null;
+function setT(c,dx,dy){
+  const r=dx/14;
+  c.style.transform=`translate(${dx}px,${dy*0.3}px) rotate(${r}deg)`;
+  c.querySelector(".stY").style.opacity=Math.min(1,Math.max(0,dx/80));
+  c.querySelector(".stN").style.opacity=Math.min(1,Math.max(0,-dx/80));
+}
+deck.addEventListener("pointerdown",e=>{
+  const c=topCard();if(!c)return;
+  drag={c,x:e.clientX,y:e.clientY,dx:0};
+  c.style.transition="none";c.setPointerCapture(e.pointerId);
+});
+deck.addEventListener("pointermove",e=>{
+  if(!drag)return;
+  drag.dx=e.clientX-drag.x;
+  setT(drag.c,drag.dx,e.clientY-drag.y);
+});
+function fling(c,dir){
+  const w=workers[[...deck.children].indexOf(c)];
+  c.style.transition="transform .45s ease, opacity .45s";
+  c.style.transform=`translate(${dir*560}px,-60px) rotate(${dir*28}deg)`;
+  c.style.opacity="0";
+  c.querySelector(dir>0?".stY":".stN").style.opacity=1;
+  if(dir>0)liked=w;
+  setTimeout(()=>{c.remove();
+    if(!deck.children.length){
+      if(!liked){workers.forEach(x=>deck.prepend(mkCard(x)));return}
+      showMatch();
+    }},430);
+}
+function release(){
+  if(!drag)return;
+  const{c,dx}=drag;drag=null;
+  if(Math.abs(dx)>96)fling(c,dx>0?1:-1);
+  else{c.style.transition="transform .3s";c.style.transform="";setT(c,0,0);
+       c.querySelectorAll(".stamp").forEach(s=>s.style.opacity=0);}
+}
+deck.addEventListener("pointerup",release);
+deck.addEventListener("pointercancel",release);
+document.getElementById("bYes").onclick=()=>{const c=topCard();if(c)fling(c,1)};
+document.getElementById("bNo").onclick=()=>{const c=topCard();if(c)fling(c,-1)};
+
+const S=id=>document.getElementById(id);
+function go(id){document.querySelectorAll(".scr").forEach(s=>s.classList.remove("on"));S(id).classList.add("on")}
+function showMatch(){
+  S("mWho").textContent=liked.ini;
+  S("mTxt").innerHTML=`${liked.nm.split(",")[0]} prijal(a) tvoju zákazku.<br>Otvárame chat – kontakty ostávajú skryté.`;
+  go("match");
+}
+S("bChat").onclick=()=>{
+  S("cAv").textContent=liked.ini;S("cNm").textContent=liked.nm.split(",")[0]+".";
+  S("pNm").textContent=liked.nm.split(",")[0]+". · Sťahovanie";
+  go("sChat");
+  const ms=[...document.querySelectorAll("#msgs .m")];
+  ms.forEach((m,i)=>setTimeout(()=>{m.classList.add("show");
+    if(i===ms.length-1)S("bPay").disabled=false;},500+i*900));
+};
+S("bPay").onclick=()=>go("sPay");
+S("bDoPay").onclick=e=>{
+  e.target.disabled=true;e.target.textContent="Spracúvame…";
+  setTimeout(()=>{S("okBanner").classList.add("show");
+    setTimeout(()=>go("done"),1700);},800);
+};
+// štart + dopyt
+S("rPost").onclick=()=>go("sPost");
+S("rSwipe").onclick=()=>go("sSwipe");
+document.querySelectorAll("#cats .chip").forEach(ch=>ch.onclick=()=>{
+  document.querySelectorAll("#cats .chip").forEach(x=>x.classList.remove("a"));
+  ch.classList.add("a");
+});
+const bud=S("bud");
+bud.oninput=()=>{
+  S("budVal").textContent=bud.value+" €";
+  const fee=(bud.value*0.10).toFixed(2).replace(".",",");
+  S("feeTxt").textContent=`Odhad poplatku: ${fee} € (10 %) · platí sa až pri matchi, do úschovy`;
+};
+S("boost").onclick=()=>S("boost").classList.toggle("on");
+S("bPublish").onclick=e=>{
+  e.target.textContent="Dopyt zverejnený ✓";
+  setTimeout(()=>{go("sSwipe");e.target.textContent="Zverejniť dopyt";},700);
+};
+const st=[...document.querySelectorAll("#stars span")];
+st.forEach((s,i)=>s.onclick=()=>st.forEach((x,k)=>x.classList.toggle("a",k<=i)));
+S("bAgain").onclick=()=>location.reload();
+</script>
